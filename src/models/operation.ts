@@ -62,6 +62,7 @@ export interface InvocationContext {
   agentId: string;
   sessionId: string;
   attachmentId?: string;
+  leaseId?: string;
   dryRun?: boolean;
   runtime?: {
     process?: {

@@ -227,11 +227,13 @@ export class AshKernel {
           accessClass,
           requiresWriteLease,
           ...(activeWriterLease ? { activeWriterLease } : {}),
-          allowed: !activeWriterLease || requesterOwnsWriterLease,
+          allowed: true,
           reason:
-            !activeWriterLease || requesterOwnsWriterLease
-              ? "Read access is allowed under the current lease state."
-              : "Read access is blocked because another attachment holds the active writer lease.",
+            !activeWriterLease
+              ? "Read access is allowed because no writer lease is active."
+              : requesterOwnsWriterLease
+                ? "Read access is allowed because the attachment holds the active writer lease."
+                : "Read access is allowed under single-writer-multi-reader semantics.",
         };
 
     const isolation = isolationPlan
@@ -576,6 +578,9 @@ export class AshKernel {
       invocation.input,
       {
         ...invocation.context,
+        ...(explanation.concurrency.activeWriterLease?.holder.attachmentId === attachment.attachmentId
+          ? { leaseId: explanation.concurrency.activeWriterLease.leaseId }
+          : {}),
         ...(runtimeContext
           ? {
               runtime: {

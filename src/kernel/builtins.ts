@@ -618,7 +618,7 @@ export function createKvSetOperation(sessionStore: FileSessionStore): Registered
       if (!context.dryRun) {
         const kv = await sessionStore.readKv(context.sessionId);
         kv[input.key] = input.value;
-        await sessionStore.writeKv(context.sessionId, kv);
+        await sessionStore.writeKv(context.sessionId, kv, context.leaseId, context.attachmentId);
       }
 
       return {

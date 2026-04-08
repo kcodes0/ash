@@ -1016,6 +1016,7 @@ export class FileSessionStore {
     leaseId: string | undefined,
     operationClass: SessionAccessClass,
     reason: string,
+    attachmentId?: string,
   ): Promise<void> {
     if (leaseId) {
       const snapshot = await this.readSessionSnapshot(sessionId);
@@ -1028,6 +1029,18 @@ export class FileSessionStore {
       }
 
       return;
+    }
+
+    if (attachmentId) {
+      const snapshot = await this.readSessionSnapshot(sessionId);
+      const activeWriter = activeLeasesFromHistory(snapshot.leases).find((lease) => lease.kind === "write");
+      if (!activeWriter) {
+        return;
+      }
+
+      if (activeWriter.holder.attachmentId === attachmentId) {
+        return;
+      }
     }
 
     await this.ensureNoActiveLeases(sessionId, operationClass, reason);
@@ -1086,12 +1099,22 @@ export class FileSessionStore {
   }
 
   async readKv(sessionId: string): Promise<Record<string, string>> {
-    await this.ensureNoActiveWriter(sessionId, "read", "Session read blocked by active writer lease");
     return readJson<Record<string, string>>(join(this.sessionRoot(sessionId), "kv.json"));
   }
 
-  async writeKv(sessionId: string, kv: Record<string, string>, leaseId?: string): Promise<void> {
-    await this.ensureWriteAccess(sessionId, leaseId, "write", "Session kv write blocked by active lease");
+  async writeKv(
+    sessionId: string,
+    kv: Record<string, string>,
+    leaseId?: string,
+    attachmentId?: string,
+  ): Promise<void> {
+    await this.ensureWriteAccess(
+      sessionId,
+      leaseId,
+      "write",
+      "Session kv write blocked by active lease",
+      attachmentId,
+    );
     await atomicWriteJson(join(this.sessionRoot(sessionId), "kv.json"), kv);
   }
 

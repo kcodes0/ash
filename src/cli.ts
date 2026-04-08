@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { randomUUID } from "node:crypto";
+import { isAbsolute, resolve } from "node:path";
 import { completionHint, installCompletion, renderCompletion } from "./install/completion.js";
 import { loadInstallConfig, applyRuntimeDefaults } from "./install/config.js";
 import { collectDoctorReport } from "./install/doctor.js";
@@ -486,9 +487,18 @@ function deriveTargets(operationId: string, input: unknown): {
   httpUrls?: string[];
   httpMethod?: string;
 } {
+  const resolveFileTarget = (path: string): string => (isAbsolute(path) ? path : resolve(process.cwd(), path));
+
   if (operationId === "fs.read_text" || operationId === "fs.write_text") {
     const value = input as { path?: string };
-    return typeof value.path === "string" ? { filesystemPaths: [value.path] } : {};
+    return typeof value.path === "string" ? { filesystemPaths: [resolveFileTarget(value.path)] } : {};
+  }
+
+  if (operationId === "data.json_query") {
+    const value = input as { filePath?: string };
+    return typeof value.filePath === "string"
+      ? { filesystemPaths: [resolveFileTarget(value.filePath)] }
+      : {};
   }
 
   if (operationId === "http.fetch") {

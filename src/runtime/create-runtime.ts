@@ -19,6 +19,34 @@ import type { WorkspaceDefinition } from "../models/workspace.js";
 import { FileSessionStore } from "../session/file-session-store.js";
 import { validateWorkspaceDefinition } from "../validation/workspace.js";
 
+function rebasePolicyPathPatterns(
+  workspace: WorkspaceDefinition,
+  fromRoot: string,
+  toRoot: string,
+): WorkspaceDefinition["policy"] {
+  const rebase = (pattern: string): string =>
+    pattern.startsWith(fromRoot) ? `${toRoot}${pattern.slice(fromRoot.length)}` : pattern;
+
+  return {
+    ...workspace.policy,
+    defaults: workspace.policy.defaults.map((rule) => ({
+      ...rule,
+      ...(rule.pathPatterns ? { pathPatterns: rule.pathPatterns.map(rebase) } : {}),
+    })),
+    ...(workspace.policy.agentOverrides
+      ? {
+          agentOverrides: workspace.policy.agentOverrides.map((override) => ({
+            ...override,
+            rules: override.rules.map((rule) => ({
+              ...rule,
+              ...(rule.pathPatterns ? { pathPatterns: rule.pathPatterns.map(rebase) } : {}),
+            })),
+          })),
+        }
+      : {}),
+  };
+}
+
 export interface RuntimeEnvironment {
   workspace: WorkspaceDefinition;
   sessionStore: FileSessionStore;
@@ -72,6 +100,7 @@ export async function createExampleRuntime(
     ...exampleWorkspace,
     root: cwd,
     stateRoot: options.stateRoot ?? join(cwd, ".ash-state"),
+    policy: rebasePolicyPathPatterns(exampleWorkspace, exampleWorkspace.root, cwd),
     ...(options.approvalMode ? { approval: options.approvalMode } : {}),
     ...(options.isolation ? { isolation: options.isolation } : {}),
   };

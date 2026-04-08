@@ -1,3 +1,4 @@
 .ash-state/
 dist/
 node_modules/
+agent/
