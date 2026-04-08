@@ -35,13 +35,13 @@ Important truthfulness note:
 Source install from the repository:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/scripts/install.sh | sh -s -- --repo <owner>/<repo>
+curl -fsSL https://raw.githubusercontent.com/kcodes0/ash/main/scripts/install.sh | sh -s -- --repo kcodes0/ash
 ```
 
 Release-preferred install:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/<owner>/<repo>/main/scripts/install.sh | sh -s -- --repo <owner>/<repo> --version 0.3.0
+curl -fsSL https://raw.githubusercontent.com/kcodes0/ash/main/scripts/install.sh | sh -s -- --repo kcodes0/ash --version 0.3.0
 ```
 
 The installer will:
