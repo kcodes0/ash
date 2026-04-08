@@ -1,0 +1,25 @@
+{
+  "name": "ash",
+  "version": "0.3.0",
+  "private": true,
+  "description": "ash: a local-first extensible agent kernel",
+  "type": "module",
+  "bin": {
+    "ash": "dist/cli.js"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node --enable-source-maps dist/index.js",
+    "cli": "node --enable-source-maps dist/cli.js",
+    "package:release": "sh scripts/package-release.sh",
+    "check": "tsc -p tsconfig.json --noEmit",
+    "test": "npm run build && node --test tests/*.test.js tests/*.test.mjs"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^22.15.2",
+    "typescript": "^5.8.3"
+  }
+}
